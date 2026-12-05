@@ -6,6 +6,7 @@ Printable parts and tools, mostly for keeping vintage film and computer gear run
 |---|---|
 | [Eiki SSL Front Elevator Foot](eiki-ssl-elevator-foot/) | Replacement for the cast front elevator foot (part 322-20401) on Eiki SSL 16 mm projectors, plus printable rubber feet and a backup elevator stud. |
 | [Eiki Long Play Unit Spindle Roller](eiki-lpu-spindle-roller/) | One-piece keyed guide roller for the projector's front reel-arm spindle, used when running film from an Eiki 6000' Long Play Unit. |
+| [Eiki Long Play Unit Tall Roller Stand](eiki-lpu-tall-roller-stand/) | Free-standing 450 mm film guide roller stand. Fully printed: no screws, nuts or bearings. |
 
 ## License
 
