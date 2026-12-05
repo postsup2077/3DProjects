@@ -23,7 +23,7 @@ A 3D-printable face piece for the Apple IIc's built-in floppy drive, designed by
 | Format | Binary STL, 4,888 triangles |
 | Units | Millimeters |
 
-The part is 148 mm wide, the same width as the [Apple II floppy drive cover](https://github.com/postsup2077/3DProjects/tree/apple-ii-floppy-drive-cover/apple-ii-floppy-drive-cover) in this repository. Check both views before slicing and pick the orientation and supports that suit your printer.
+The part is 148 mm wide, the same width as the [Apple II floppy drive cover](../apple-ii-floppy-drive-cover/) in this repository. Check both views before slicing and pick the orientation and supports that suit your printer.
 
 ## License
 
