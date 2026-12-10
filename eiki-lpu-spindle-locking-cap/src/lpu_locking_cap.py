@@ -1,24 +1,28 @@
-"""Eiki 6000' Long Play Unit: spindle locking cap (replacement), smooth face.
-Sized from caliper readings of an original front cap. Thread: M8 x 1.25, printed.
+"""Eiki 6000' Long Play Unit: spindle locking caps (replacements), smooth face.
+Two sizes, each from caliper readings of an original cap:
+  SMALL = front spindle cap, BIG = rear spindle cap.
+Thread on both: M8 x 1.25, printed.
 Print with the smooth face on the bed, threaded bore opening upward. No supports. PETG.
 Run from the project folder:  python3 src/lpu_locking_cap.py
 """
 import math
 import cadquery as cq
 
-# ---- outside (mm) ----
-GRIP_OD   = 38.70   # across rib tips (caliper)
-GRIP_H    = 12.42   # caliper
-COLLAR_OD = 33.19   # caliper
-COLLAR_H  = 14.5    # ruler; confirm on your cap
-N_RIBS    = 12
-FLUTE_R, FLUTE_DEPTH = 4.56, 1.7    # leaves ribs about 3 mm wide
+CAPS = {
+    # name: outside dimensions in mm
+    "SMALL_front": dict(grip_od=38.70, grip_h=12.42, collar_od=33.19, collar_h=14.5,
+                        flute_r=4.56, flute_depth=1.7, face_chamfer=0.3,
+                        recess_d=0.0, recess_depth=0.0),
+    "BIG_rear":    dict(grip_od=43.00, grip_h=10.05, collar_od=36.04, collar_h=13.0,
+                        flute_r=4.00, flute_depth=1.8, face_chamfer=0.6,
+                        recess_d=27.93, recess_depth=1.5),   # recess depth is an estimate
+}
+N_RIBS     = 12
 BORE_DEPTH = 20.0   # from the collar end; the stud's thread is about 15 mm long
 # ---- thread: M8 x 1.25 with print clearance ----
 PITCH   = 1.25
 T_MAJOR = 8.50      # 8.00 nominal + clearance
 T_MINOR = 7.15      # 6.65 nominal + clearance
-TOTAL_H = GRIP_H + COLLAR_H
 
 def thread_cutter(z0, length):
     """Male thread shape (with clearance) to subtract from the cap."""
@@ -36,17 +40,22 @@ def thread_cutter(z0, length):
     keep = cq.Workplane("XY").workplane(offset=z0).circle(rm+1).extrude(length)
     return cut.intersect(keep)
 
-def cap():
-    b = cq.Workplane("XY").circle(GRIP_OD/2).extrude(GRIP_H).faces("<Z").edges().chamfer(0.3)
-    R = GRIP_OD/2 - FLUTE_DEPTH + FLUTE_R
+def cap(grip_od, grip_h, collar_od, collar_h, flute_r, flute_depth, face_chamfer, recess_d, recess_depth):
+    total = grip_h + collar_h
+    b = cq.Workplane("XY").circle(grip_od/2).extrude(grip_h).faces("<Z").edges().chamfer(face_chamfer)
+    R = grip_od/2 - flute_depth + flute_r
     for i in range(N_RIBS):
         a = math.radians(360/N_RIBS*i)
-        b = b.cut(cq.Workplane("XY").center(R*math.cos(a), R*math.sin(a)).circle(FLUTE_R).extrude(GRIP_H))
-    c = (cq.Workplane("XY").workplane(offset=GRIP_H).circle(COLLAR_OD/2).extrude(COLLAR_H)
+        b = b.cut(cq.Workplane("XY").center(R*math.cos(a), R*math.sin(a)).circle(flute_r).extrude(grip_h))
+    c = (cq.Workplane("XY").workplane(offset=grip_h).circle(collar_od/2).extrude(collar_h)
          .faces(">Z").edges().chamfer(0.6))
     b = b.union(c)
-    b = b.cut(thread_cutter(TOTAL_H-BORE_DEPTH, BORE_DEPTH+0.01))
-    cone = (cq.Workplane("XY").workplane(offset=TOTAL_H-1.2).circle(T_MINOR/2)
+    mouth = total
+    if recess_d:
+        b = b.cut(cq.Workplane("XY").workplane(offset=total-recess_depth).circle(recess_d/2).extrude(recess_depth))
+        mouth = total - recess_depth
+    b = b.cut(thread_cutter(total-BORE_DEPTH, BORE_DEPTH-(total-mouth)+0.01))
+    cone = (cq.Workplane("XY").workplane(offset=mouth-1.2).circle(T_MINOR/2)
             .workplane(offset=1.2).circle(T_MAJOR/2+0.6).loft())
     return b.cut(cone)
 
@@ -54,11 +63,12 @@ def test_ring():
     return cq.Workplane("XY").polygon(6, 18).extrude(8).cut(thread_cutter(-0.01, 8.02))
 
 if __name__ == "__main__":
-    c, t = cap(), test_ring()
-    for s in (c, t):
-        assert s.val().isValid()
-    print("cap volume", round(c.val().Volume(), 1))
-    cq.exporters.export(c, "print/lpu_locking_cap_M8.stl", tolerance=0.008, angularTolerance=0.1)
-    cq.exporters.export(c, "cad/lpu_locking_cap_M8.step")
+    for name, dims in CAPS.items():
+        c = cap(**dims)
+        assert c.val().isValid()
+        print(name, "volume", round(c.val().Volume(), 1))
+        cq.exporters.export(c, f"print/lpu_locking_cap_{name}_M8.stl", tolerance=0.008, angularTolerance=0.1)
+        cq.exporters.export(c, f"cad/lpu_locking_cap_{name}_M8.step")
+    t = test_ring()
     cq.exporters.export(t, "print/M8_thread_test_ring.stl", tolerance=0.008, angularTolerance=0.1)
     cq.exporters.export(t, "cad/M8_thread_test_ring.step")
